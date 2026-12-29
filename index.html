@@ -102,7 +102,7 @@ i{position:absolute;pointer-events:none;color:#ffebc1;font-style:normal;animatio
 <div id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <div id="choices" hidden></div>
 </section>
-<audio id="song" loop preload="none" src="./song.mp3"></audio>
+<audio id="song" loop preload="auto" src="./song.wav"></audio>
 <button id="music" hidden>♫ Pause</button>
 </main>
 <script>
@@ -129,6 +129,14 @@ function setBrief(label, copy){
 const dates = ['Surprise one', 'Surprise two']
 const song = get('song')
 const music = get('music')
+song.preservesPitch = true
+song.playbackRate = 1.06
+function easeIntro(){
+  const remaining = Math.max(0, 1 - song.currentTime / 8)
+  song.playbackRate = 1 + 0.06 * remaining
+  if (!remaining) song.removeEventListener('timeupdate', easeIntro)
+}
+song.addEventListener('timeupdate', easeIntro)
 function playSong(){
   song.play().catch(() => {
     music.hidden = true
